@@ -12,6 +12,8 @@ function exists { which $1 &> /dev/null }
 # peco
 if exists peco; then
   function peco_select_history() {
+    zle -I
+
     # https://github.com/peco/peco/issues/417#issuecomment-289290816
     if (($+zle_bracketed_paste)); then
       print $zle_bracketed_paste[2]
@@ -36,31 +38,36 @@ if exists peco; then
     bindkey '^r' peco_select_history
 
     function peco-git-branch-checkout () {
+      zle -I
+
       local selected_branch=$(git for-each-ref --format='%(refname)' --sort=-committerdate refs/heads refs/remotes | \
             perl -pne 's{^refs/(heads|remotes)/}{}' | \
             peco)
 
+      [[ -z "$selected_branch" ]] && return
+
+      local cmd
       case "$selected_branch" in
-        "" ) ;;
         origin* )
-          local branch_name=$(echo ${selected_branch} | sed -e "s|^origin/||g")
-
-          if git branch | grep ${branch_name} > /dev/null; then
-            BUFFER="git checkout ${branch_name}"
+          local branch_name=${selected_branch#origin/}
+          if git branch | grep -q "$branch_name"; then
+            cmd="git checkout ${branch_name}"
           else
-            BUFFER="git checkout -t ${selected_branch}"
+            cmd="git checkout -t ${selected_branch}"
           fi
-
-          zle accept-line ;;
+          ;;
         * )
-          BUFFER="git checkout ${selected_branch}"
-          zle accept-line
+          cmd="git checkout ${selected_branch}"
+          ;;
       esac
 
-      zle redisplay
+      print -s "$cmd"
+      echo
+      eval "$cmd"
     }
 
     zle -N peco-git-branch-checkout
+#    bindkey $'\x18\e[D' peco-git-branch-checkout
     bindkey '^x^b' peco-git-branch-checkout
 
     function peco-git-branches() {
