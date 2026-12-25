@@ -278,6 +278,6 @@ if ok then
 
   -- C-q cmd+n: リポジトリを選んで session として開く
   pbind("cmd+n", "workspaces_open_repo")
-  -- C-q ctrl+cmd+n: 新しい worktree を tab で開く
-  pbind("ctrl+cmd+n", "workspaces_open_anywhere")
+  -- C-q shift+cmd+n: 新しい worktree を tab で開く
+  pbind("shift+cmd+n", "workspaces_open_anywhere")
 end
